@@ -15,7 +15,7 @@ class AuthState extends ChangeNotifier {
     await refreshUser();
   }
 
-  Future<void> refreshUser() async {
+  Future<void> refreshUser({bool throwOnError = false}) async {
     try {
       user = Map<String, dynamic>.from(await api.get('/auth/me') as Map);
     } on ApiException catch (e) {
@@ -23,13 +23,22 @@ class AuthState extends ChangeNotifier {
         await api.clear();
         user = null;
       }
+      if (throwOnError) {
+        notifyListeners();
+        throw ApiException(
+          e.status == null || e.status! >= 500
+              ? 'Le serveur n\'arrive pas à lire votre profil (erreur ${e.status ?? "réseau"}). Réessayez dans une minute.'
+              : e.message,
+          e.status,
+        );
+      }
     }
     notifyListeners();
   }
 
   Future<void> login(String email, String password) async {
     await api.login(email, password);
-    await refreshUser();
+    await refreshUser(throwOnError: true);
   }
 
   Future<void> logout() async {
