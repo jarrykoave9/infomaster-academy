@@ -1,3 +1,5 @@
+import logging
+
 import httpx
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, status
 from pydantic import BaseModel, EmailStr, Field
@@ -41,7 +43,14 @@ async def register(request: Request, body: Registration):
             },
         )
     if r.status_code >= 400:
-        raise HTTPException(status.HTTP_400_BAD_REQUEST, "Inscription impossible")
+        try:
+            body_err = r.json()
+            reason = body_err.get("msg") or body_err.get("error_description") or body_err.get("message") or ""
+        except ValueError:
+            reason = ""
+        logging.getLogger("infomaster").warning("Supabase signup %s: %s", r.status_code, r.text[:300])
+        detail = f"Inscription impossible ({r.status_code}) : {reason}".strip(" :")
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, detail)
     return {"message": "Compte créé. Vérifiez votre e-mail si la confirmation est activée."}
 
 
