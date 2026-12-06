@@ -4,6 +4,6 @@ class AppConfig {
   /// (émulateur Android → machine hôte : http://10.0.2.2:8000/api/v1)
   static const apiBase = String.fromEnvironment(
     'API_BASE',
-    defaultValue: 'http://10.0.2.2:8000/api/v1',
+    defaultValue: 'https://infomaster-api.onrender.com/api/v1',
   );
 }

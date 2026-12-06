@@ -66,7 +66,7 @@ jobs:
 
       - name: Construire l'APK
         env:
-          API_BASE: ${{ github.event.inputs.api_base || vars.API_BASE || 'http://10.0.2.2:8000/api/v1' }}
+          API_BASE: ${{ github.event.inputs.api_base || vars.API_BASE || 'https://infomaster-api.onrender.com/api/v1' }}
         run: flutter build apk --release --dart-define=API_BASE="$API_BASE"
 
       - name: Renommer l'APK
