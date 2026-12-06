@@ -32,6 +32,8 @@ class Settings(BaseSettings):
     @field_validator("database_url")
     @classmethod
     def _asyncpg_driver(cls, v: str) -> str:
+        # Retire espaces, retours à la ligne et guillemets collés par erreur
+        v = "".join(v.split()).strip('"').strip("'")
         # Accepte l'URL copiée telle quelle depuis Supabase (postgresql://...)
         for prefix in ("postgresql://", "postgres://"):
             if v.startswith(prefix):
