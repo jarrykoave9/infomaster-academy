@@ -10,9 +10,18 @@ class AuthState extends ChangeNotifier {
 
   bool get loggedIn => user != null;
 
+  /// Vrai tant que l'on vérifie une session enregistrée (affiche un écran de chargement).
+  bool booting = true;
+
   Future<void> bootstrap() async {
-    if (!api.hasSession) return;
-    await refreshUser();
+    try {
+      if (api.hasSession) await refreshUser();
+    } catch (_) {
+      // on retombe sur l'écran de connexion
+    } finally {
+      booting = false;
+      notifyListeners();
+    }
   }
 
   Future<void> refreshUser({bool throwOnError = false}) async {

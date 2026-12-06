@@ -11,7 +11,6 @@ Future<void> main() async {
   final api = Api();
   await api.load();
   final auth = AuthState(api);
-  await auth.bootstrap();
   final theme = ThemeState();
   await theme.load();
   runApp(MultiProvider(
@@ -22,6 +21,7 @@ Future<void> main() async {
     ],
     child: const InfoMasterApp(),
   ));
+  auth.bootstrap(); // en arrière-plan : l'écran s'affiche tout de suite
 }
 
 class InfoMasterApp extends StatelessWidget {
@@ -42,7 +42,28 @@ class InfoMasterApp extends StatelessWidget {
       theme: build(Brightness.light),
       darkTheme: build(Brightness.dark),
       themeMode: theme.mode,
-      home: auth.loggedIn ? const Shell() : const AuthScreen(),
+      home: auth.booting
+          ? const Scaffold(
+              body: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(Icons.school, size: 64),
+                    SizedBox(height: 24),
+                    CircularProgressIndicator(),
+                    SizedBox(height: 16),
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: 32),
+                      child: Text(
+                        'Connexion au serveur… le premier démarrage peut prendre une minute.',
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          : (auth.loggedIn ? const Shell() : const AuthScreen()),
     );
   }
 }
