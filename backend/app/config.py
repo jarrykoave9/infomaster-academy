@@ -1,5 +1,6 @@
 from functools import lru_cache
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -11,13 +12,22 @@ class Settings(BaseSettings):
     database_url: str                      # postgresql+asyncpg://user:pass@host:5432/db
     supabase_url: str                      # https://xxxx.supabase.co
     supabase_anon_key: str
-    supabase_jwt_secret: str
+    supabase_jwt_secret: str = ""          # inutile si le projet utilise les clés JWKS
     openai_api_key: str = ""
     openai_model: str = "gpt-4o-mini"
     cors_origins: str = "http://localhost:3000"   # liste séparée par des virgules
     ai_rate_limit: str = "20/hour"
     default_rate_limit: str = "120/minute"
     log_level: str = "INFO"
+
+    @field_validator("database_url")
+    @classmethod
+    def _asyncpg_driver(cls, v: str) -> str:
+        # Accepte l'URL copiée telle quelle depuis Supabase (postgresql://...)
+        for prefix in ("postgresql://", "postgres://"):
+            if v.startswith(prefix):
+                return "postgresql+asyncpg://" + v[len(prefix):]
+        return v
 
     @property
     def cors_list(self) -> list[str]:
