@@ -20,6 +20,15 @@ class Settings(BaseSettings):
     default_rate_limit: str = "120/minute"
     log_level: str = "INFO"
 
+    @field_validator("supabase_url")
+    @classmethod
+    def _clean_supabase_url(cls, v: str) -> str:
+        # Garde seulement https://xxxx.supabase.co (retire espaces, "/" final, /rest/v1, /auth/v1...)
+        v = v.strip().strip('"').strip("'")
+        from urllib.parse import urlparse
+        u = urlparse(v if "://" in v else "https://" + v)
+        return f"{u.scheme}://{u.netloc}"
+
     @field_validator("database_url")
     @classmethod
     def _asyncpg_driver(cls, v: str) -> str:
