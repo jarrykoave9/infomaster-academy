@@ -16,8 +16,8 @@ class Api {
   Api()
       : _dio = Dio(BaseOptions(
           baseUrl: AppConfig.apiBase,
-          connectTimeout: const Duration(seconds: 15),
-          receiveTimeout: const Duration(seconds: 60),
+          connectTimeout: const Duration(seconds: 90),
+          receiveTimeout: const Duration(seconds: 90),
         ));
 
   final Dio _dio;
