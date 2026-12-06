@@ -26,8 +26,8 @@ class AuthState extends ChangeNotifier {
       if (throwOnError) {
         notifyListeners();
         throw ApiException(
-          e.status == null || e.status! >= 500
-              ? 'Le serveur n\'arrive pas à lire votre profil (erreur ${e.status ?? "réseau"}). Réessayez dans une minute.'
+          e.status == null
+              ? 'Le serveur ne répond pas. Réessayez dans une minute.'
               : e.message,
           e.status,
         );

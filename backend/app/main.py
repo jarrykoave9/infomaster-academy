@@ -35,7 +35,9 @@ app.add_middleware(
 async def unhandled(request: Request, exc: Exception):
     # Journalise le détail côté serveur, ne renvoie jamais la trace au client
     log.exception("Erreur non gérée sur %s %s", request.method, request.url.path)
-    return JSONResponse(status_code=500, content={"detail": "Erreur interne du serveur"})
+    # Type + début du message seulement (jamais la trace complète) pour aider au diagnostic
+    hint = f"{type(exc).__name__}: {str(exc)[:160]}".replace("\n", " ")
+    return JSONResponse(status_code=500, content={"detail": f"Erreur interne du serveur ({hint})"})
 
 
 API = "/api/v1"
