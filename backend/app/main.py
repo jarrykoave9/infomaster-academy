@@ -45,6 +45,27 @@ for module in (auth, courses, progress, quizzes, favorites, stats, ai):
     app.include_router(module.router, prefix=API)
 
 
+@app.on_event("startup")
+async def load_content() -> None:
+    """Charge/met à jour le contenu pédagogique en arrière-plan (désactivable : AUTO_SEED=false)."""
+    import asyncio
+    import os
+
+    if os.getenv("AUTO_SEED", "true").lower() not in ("1", "true", "yes"):
+        return
+
+    async def job() -> None:
+        from .db import engine
+        from .seed import run_seed
+
+        try:
+            await run_seed(engine)
+        except Exception:  # noqa: BLE001
+            log.exception("Chargement du contenu échoué")
+
+    asyncio.create_task(job())
+
+
 @app.get("/health", tags=["Santé"])
 async def health():
     return {"status": "ok"}
